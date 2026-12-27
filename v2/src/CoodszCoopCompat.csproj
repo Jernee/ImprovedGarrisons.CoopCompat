@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <CompatSide Condition="'$(CompatSide)' == ''">Client</CompatSide>
+    <TargetFramework Condition="'$(CompatSide)' == 'Client'">net472</TargetFramework>
+    <TargetFramework Condition="'$(CompatSide)' == 'Server'">net8.0</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Network\**</DefaultItemExcludes>
+    <AssemblyName>CoodszCoopCompat</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);COOP_COMPAT_157</DefineConstants>
+    <DefineConstants Condition="'$(CompatSide)' == 'Server'">$(DefineConstants);COOP_COMPAT_SERVER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Network\CoodszCoopCompat.Network.csproj" ReferenceOutputAssembly="false"
+                      OutputItemType="EmbeddedResource" LogicalName="CoodszCoopCompat.Network.dll" />
+    <!-- With -p:CoopApiBin (the Coop bin folder of a build with Coop's API), a second copy built against it;
+         GarrisonNetworkLoader loads that one when Common has no Common.Messaging.IMessage. -->
+    <ProjectReference Include="Network\CoodszCoopCompat.Network.csproj" Condition="'$(CoopApiBin)' != ''" ReferenceOutputAssembly="false"
+                      OutputItemType="EmbeddedResource" LogicalName="CoodszCoopCompat.Network.CoopApi.dll"
+                      AdditionalProperties="CoopApi=true;CoopBin=$(CoopApiBin);IntermediateOutputPath=obj\CoopApi-$(CompatSide)\;OutputPath=$(MSBuildThisFileDirectory)bin\CoopApi-$(CompatSide)\" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(GameBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(GameBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(GameBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(GameBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(GameBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(GameBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(GameBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(GameBin)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(CoopBin)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CompatSide)' == 'Server'">
+    <Reference Include="Common" HintPath="$(CoopBin)\Common.dll" Private="false" />
+    <Reference Include="GameInterface" HintPath="$(CoopBin)\GameInterface.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CompatSide)' != 'Server'">
+    <Compile Remove="Server\*.cs;Ownership\SubModule.cs;Ownership\OwnerRules.cs" />
+  </ItemGroup>
+</Project>

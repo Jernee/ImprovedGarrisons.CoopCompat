@@ -1,0 +1,6 @@
+<Project>
+  <!-- v2 has its own projects, so the project in this folder must not pick up its files. -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);v2/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

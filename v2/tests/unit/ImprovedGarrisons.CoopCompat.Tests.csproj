@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- protobuf-net as Coop ships it, for the messages' round trips. -->
+    <PackageReference Include="protobuf-net" Version="3.2.56" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Compile Include="..\..\src\Ownership\OwnerRules.cs" Link="Production\OwnerRules.cs" />
+    <Compile Include="..\..\src\Ownership\PartySizeHandBackRules.cs" Link="Production\PartySizeHandBackRules.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentRules.cs" Link="Production\GarrisonRecruitmentRules.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentSync.cs" Link="Production\GarrisonRecruitmentSync.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentLedger.cs" Link="Production\GarrisonRecruitmentLedger.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentMessages.cs" Link="Production\GarrisonRecruitmentMessages.cs" />
+    <ProjectReference Include="..\harness\IgHarness.csproj" Aliases="IgHarness" />
+  </ItemGroup>
+</Project>

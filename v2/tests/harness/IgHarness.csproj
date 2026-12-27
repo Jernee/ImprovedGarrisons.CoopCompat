@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the real Improved Garrisons recruitment client and server handlers against stand ins for
+    the game, Coop, Harmony and IG. No game DLLs, so it builds with plain dotnet build. The test
+    project references it with an extern alias, so these stand ins never meet the real packages.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentClient.cs" Link="Production\GarrisonRecruitmentClient.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentServer.cs" Link="Production\GarrisonRecruitmentServer.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentLedger.cs" Link="Production\GarrisonRecruitmentLedger.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentSync.cs" Link="Production\GarrisonRecruitmentSync.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentRules.cs" Link="Production\GarrisonRecruitmentRules.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitment.cs" Link="Production\GarrisonRecruitment.cs" />
+    <Compile Include="..\..\src\Network\GarrisonRecruitmentMessages.cs" Link="Production\GarrisonRecruitmentMessages.cs" />
+    <Compile Include="..\..\src\Server\GarrisonRecruitmentSave.cs" Link="Production\GarrisonRecruitmentSave.cs" />
+  </ItemGroup>
+
+</Project>
