@@ -1,79 +1,62 @@
-# ImprovedGarrisons.CoopCompat (handover repo)
+# ImprovedGarrisons.CoopCompat
 
-Handover repo for [Coodsz](https://github.com/Coodsz)'s **Improved Garrisons Coop Compat**
-(`DedicatedServer.IGCoopCompat`), the server-only [Bannerlord Coop](https://github.com/Bannerlord-Coop-Team/BannerlordCoop)
-module that makes [Improved Garrisons](https://steamcommunity.com/sharedfiles/filedetails/?id=2859265386) work on a
-Coop dedicated server with CoopModPatch.
+Handover repo for [Coodsz](https://github.com/Coodsz)'s **Improved Garrisons Coop Compat**, the module that makes
+[Improved Garrisons](https://steamcommunity.com/sharedfiles/filedetails/?id=2859265386) work in
+[Bannerlord Coop](https://github.com/Bannerlord-Coop-Team/BannerlordCoop). Unofficial, GPL-3.0. Improved Garrisons is
+by Sidies; no code from it or from CoopModPatch is in this repo, only their names.
 
-Upstream source: [`Coodsz/Coodsz-Coop-Tools`](https://github.com/Coodsz/Coodsz-Coop-Tools) →
-`compat/ImprovedGarrisonsCoopCompat/`.
+Upstream source: [`Coodsz/Coodsz-Coop-Tools`](https://github.com/Coodsz/Coodsz-Coop-Tools) (`compat/ImprovedGarrisonsCoopCompat/`).
 
 ## Branches
 
 | Branch | What it is |
 |---|---|
-| `main` (default) | Clean import of Coodsz's current **v1.0.0** module (upstream commit `85f4ae5`, 2026-11-19), plus this repo's README, `.gitignore` and the full GPL-3.0 `LICENSE`. Nothing of ours. |
+| `V2` (default) | Active work. `v2/` is Coodsz's v2.0 handover: client and server modules for **Bannerlord 1.5.7** that sync the eight recruitment settings of a fief on a Coop dedicated server (Coop 0.1.8 / 0.1.9, or a nightly with `Coop.Api`; Improved Garrisons 4.3.1.0). The files at the root are the older v1.0.0 module, kept for reference. |
+| `main` | Clean import of Coodsz's original **v1.0.0** (`DedicatedServer.IGCoopCompat`, server-only module for Bannerlord 1.4.8 and Improved Garrisons 4.2.0.7, upstream commit `85f4ae5`) plus this repo's README, `.gitignore` and GPL-3.0 `LICENSE`. Nothing of ours. |
 
-Coodsz's progress is expected as a pull request against `main`; after it is merged we take over maintenance.
+## Working on v2 (where new work goes)
 
-## What the module does
+Read `v2/AGENTS.md` first, then `v2/HANDOVER.md` in full (design, open work in order, traps) and `v2/GUIDE.md`.
+Requirements: Bannerlord 1.5.7, Improved Garrisons 4.3.1.0, Coop 0.1.8 client / 0.1.9 server or a nightly with
+`Coop.Api`, the .NET 8 SDK, and the official dedicated server.
 
-A server-only module (module id `DedicatedServer.IGCoopCompat`) for Bannerlord Coop
-dedicated servers running Improved Garrisons with CoopModPatch. Players do not need it, and it stores nothing in
-the save. See `README.txt` (Coodsz's, unmodified) for the full description. In short:
+- Unit tests (no game needed, run on Linux): `dotnet test v2/tests/unit -c Release`
+  (export `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` on a host without ICU)
+- Module build (Windows): `v2\Build.ps1 -GameRoot "<1.5.7>" -ClientCoopBin "<Coop client bin>" -ServerRoot "<dedicated server>"`;
+  add `-ClientCoopApiBin` and `-ServerCoopApiBin` for a Coop build with the API
+- Real-DLL type check (PowerShell 7): `v2/tests/Test-LoadTypes.ps1 -Dll <built server DLL> -Engine "<server>\engine"`
 
-- **Player town settings survive.** Improved Garrisons drops the settings of every town the main hero's clan does
-  not own; on a dedicated server the main hero owns nothing, so every player's settings were wiped and
-  CoopModPatch then saved the empty list over its settings file. The load cleanup is skipped on the server, and an
-  owner change drops settings only when a town goes to another clan.
-- **Saved settings are restored after Improved Garrisons loads its save data**, so CoopModPatch's restore is not
-  undone by a late IG load.
-- **Only a town's owner can change its garrison.** CoopModPatch runs any player's IG request for any town; this
-  module refuses requests for another clan's town, checks every copy target, narrows "copy to all" to the
-  requester's own clan, and refuses unknown senders. Only when Coop's player list cannot be reached by reflection
-  are requests let through.
-- **Another mod's party sizes count again.** Improved Garrisons' party size model starts from the game's own one
-  instead of the model loaded before it (e.g. TAOM's); it now builds on the previous model and keeps its own
-  special parties and multipliers.
+State at the v2 handover (PR #1, merged): 130 of 130 unit tests pass; the server build against Coop 0.1.9 server
+DLLs and the client build against 0.1.8 client DLLs succeed. The `Coop.Api` variant build,
+`Prepare-ImprovedGarrisonsServer.ps1` and `Test-LoadTypes.ps1` against a nightly were not re-run when the PR was
+reviewed. In game it was played once with one player on Coop 0.1.8 (2026-11-27); it has never been played on 0.1.9
+or with two players. Recruiter, transfer, guard and patrol parties, orders, training, templates and the log are not
+synced yet.
 
-Every hook is optional: if a future Improved Garrisons or CoopModPatch renames something, that part is left alone
-and the server log says so. A healthy start logs `[IGCoopCompat] ready (4 of 4 hooks)`.
+## Open work
 
-Built for **Improved Garrisons 4.2.0.7** and **CoopModPatch 0.7.1 (Coop 0.1.6)**. It calls their code by name; none
-of their code is copied here.
+GitHub Issues labelled `v2` hold the findings from the PR #1 review: server tick robustness, tests for the
+`COOP_COMPAT_SERVER` branch, single-player activation, ownership from the hero's current clan, Harmony binding
+fragility, docs, and the two-player 0.1.9 run. The full review text is `PR1-REVIEW.md` (kept out of git).
 
-## Layout (files at the root are the module folder)
+## v1 module (files at the root of `V2`)
 
-| File | What it is |
-|---|---|
-| `SubModule.cs` | The module: Harmony hooks on Improved Garrisons and CoopModPatch. |
-| `OwnerRules.cs` | Plain rules (no game types) for the owner check and copy targets; testable off-game. |
-| `PartySizeHandBack.cs`, `PartySizeHandBackRules.cs` | Party size hand-back, shared with Coodsz's client add-on and TAOM server tool. |
-| `SubModule.xml` | Module manifest (`DedicatedServer.IGCoopCompat`, depends optionally on Coop/CoopNightly/ImprovedGarrisons/CoopModPatch). |
-| `ImprovedGarrisonsCoopCompat.csproj` | .NET 6 project; references the dedicated server's game DLLs and `0Harmony` with `Private=false`. |
-| `build.ps1` | Windows build script (`dotnet build -c Release -o bin\Release`, optional `-ServerRoot`). |
-| `CopyMark.cs` | Harmless build-marker metadata Coodsz uses to identify his builds. |
-| `README.txt`, `LICENSE.txt` | Coodsz's module readme and licence notice, unmodified. |
-| `LICENSE` | Full GPL-3.0 text (from upstream). |
-
-## Build
-
-Windows with the .NET SDK, against a Coop dedicated server's `engine\bin\Win64_Shipping_Server` DLLs:
+The old server-only module for **Bannerlord 1.4.8 / Improved Garrisons 4.2.0.7 with CoopModPatch** (Coop 0.1.6):
+it keeps every player's town settings on a dedicated server (the load cleanup is skipped, settings are restored after
+IG loads its save data, only the owning clan may change a garrison, copy-to-all is narrowed to the requester's clan)
+and hands back party sizes to a mod loaded before Improved Garrisons. Files: `SubModule.cs`, `OwnerRules.cs`,
+`PartySizeHandBack*.cs`, `SubModule.xml`, `README.txt` (Coodsz's description), `CopyMark.cs`, `ImprovedGarrisonsCoopCompat.csproj`.
+Build on Windows against a dedicated server's game DLLs:
 
 ```powershell
 .\build.ps1 -ServerRoot "C:\path\to\DedicatedServer"
 ```
 
-`build.ps1` also copies the built module and manifest into
-`..\..\src\CoodszHost\PatchModules\DedicatedServer.IGCoopCompat` — a path that only exists inside
-`Coodsz-Coop-Tools`. In this standalone repo that final copy needs the path adjusted or skipped; the `bin\Release`
-output next to the module is what you install.
-
-No build has been run in this repo yet: the import is byte-identical to upstream, and the machine that staged it
-has no .NET SDK.
+`build.ps1`'s final copy into `..\..\src\CoodszHost\PatchModules\DedicatedServer.IGCoopCompat` only resolves inside
+`Coodsz-Coop-Tools`; the `bin\Release` output next to the module is what you install.
 
 ## Licence
 
-GPL-3.0. `LICENSE` is the full text; `LICENSE.txt` is Coodsz's module notice. The module comes from Coodsz's
-`Coodsz-Coop-Tools`; Improved Garrisons and CoopModPatch are not included and keep their own terms — none of their
-code is copied here.
+GPL-3.0. `LICENSE` is the full text, `LICENSE.txt` is Coodsz's module notice, `v2/LICENSE` is the same GPL text for
+the v2 module. Improved Garrisons and CoopModPatch are not open source and are not included: never copy their code
+or upload the prepared Improved Garrisons DLL.
