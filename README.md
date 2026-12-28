@@ -27,11 +27,13 @@ Requirements: Bannerlord 1.5.7, Improved Garrisons 4.3.1.0, Coop 0.1.8 client / 
 - Real-DLL type check (PowerShell 7): `v2/tests/Test-LoadTypes.ps1 -Dll <built server DLL> -Engine "<server>\engine"`
 
 State at the v2 handover (PR #1, merged): 130 of 130 unit tests pass; the server build against Coop 0.1.9 server
-DLLs and the client build against 0.1.8 client DLLs succeed. The `Coop.Api` variant build,
-`Prepare-ImprovedGarrisonsServer.ps1` and `Test-LoadTypes.ps1` against a nightly were not re-run when the PR was
-reviewed. In game it was played once with one player on Coop 0.1.8 (2026-11-27); it has never been played on 0.1.9
-or with two players. Recruiter, transfer, guard and patrol parties, orders, training, templates and the log are not
-synced yet.
+DLLs and the client build against 0.1.8 client DLLs succeed. Verified afterwards (2026-12-28) against the Coop nightly
+`CoopNightly` v0.1.10 (`0.1.10+4f04345`, 2026-12-27): the `Coop.Api` variant builds and its embedded network DLL
+loads against the nightly client and server bins (build with a 0.1.9/0.1.8 Coop bin as the base and the nightly as
+`-ClientCoopApiBin` / `-ServerCoopApiBin`). `Prepare-ImprovedGarrisonsServer.ps1` and `Test-LoadTypes.ps1` under pwsh
+were not run. In game it was played once with one player on Coop 0.1.8 (2026-11-27); it has never been played on
+0.1.9 or with two players. Recruiter, transfer, guard and patrol parties, orders, training, templates and the log are
+not synced yet.
 
 ## Open work
 
